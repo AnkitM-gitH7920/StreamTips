@@ -3,29 +3,6 @@ import "../css/creator-setup-page.css";
 import StatusToast from "./StatusToast";
 import validator from "validator";
 
-// To be added field
-// * Display name
-// * Username
-// * email
-// * Profile picture upload
-// * about
-// * Creator category
-// * Website URL
-// * Streaming platforms
-
-// {
-//      name: "gender",
-//      label: "Gender",
-//      placeholder: null,
-//      fieldOptionsObj: {
-//           fieldType: "selection",
-//           selectionOptions: [
-//                { option: "Male", onSelectColor: "cyan" },
-//                { option: "Female", onSelectColor: "pink" },
-//                { option: "Others", onSelectColor: "orange" },
-//           ],
-//      },
-// },
 const fields = [
      {
           name: "displayName",
@@ -73,12 +50,6 @@ const fields = [
           },
      },
 ];
-
-// const platforms = [
-//      { key: "twitch_platform", platform_name: "Twitch", platform_logo_cdn: "https://cdn.simpleicons.org/twitch" },
-//      { key: "youtube_platform", platform_name: "Youtube", platform_logo_cdn: "https://cdn.simpleicons.org/youtube" },
-//      { key: "kick_platform", platform_name: "Kick", platform_logo_cdn: "https://cdn.simpleicons.org/kick" },
-// ];
 
 export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip, isSaving = false }) {
      const [profile, setProfile] = useState({
@@ -275,7 +246,7 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                                         hidden
                                         onChange={(e) => {
                                              const file = e.target.files?.[0];
-                                             console.log(e.target)
+                                             console.log(e.target);
                                              if (file) {
                                                   setProfile((current) => ({
                                                        ...current,
@@ -286,17 +257,18 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                                    />
                               </div>
                               <div className="st-setup-sidebar-user-info">
-                                   <strong>{profile.displayName?.trim() || "Your name here"}</strong>
-
-                                   <span className="st-setup-user-pronouns">
-                                        {profile.gender === "Male"
-                                             ? "he/him"
-                                             : profile.gender === "Female"
-                                               ? "she/her"
-                                               : profile.gender === "Others"
-                                                 ? "they/them"
-                                                 : "your pronouns"}
-                                   </span>
+                                   <div>
+                                        <strong>{profile.displayName?.trim() || "Your name"}</strong>
+                                        <span className="st-setup-user-pronouns">
+                                             {profile.gender === "Male"
+                                                  ? "he/him"
+                                                  : profile.gender === "Female"
+                                                    ? "she/her"
+                                                    : profile.gender === "Others"
+                                                      ? "they/them"
+                                                      : "your pronouns"}
+                                        </span>
+                                   </div>
 
                                    <small>@{profile.username || "yourusername"}</small>
                               </div>
@@ -420,160 +392,151 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                                    </footer>
                               </div>
                          ) : (
-                                   // Need to built every component separatly
-                                   <div className="st-setup-form st-setup-payout-form">
-                                        {/* Account holder */}
+                              // Need to built every component separatly
+                              <div className="st-setup-form st-setup-payout-form">
+                                   {/* Account holder */}
+                                   <div className="st-setup-row">
+                                        <label htmlFor="accountHolderName">Account holder name</label>
+                                        <input
+                                             id="accountHolderName"
+                                             name="accountHolderName"
+                                             type="text"
+                                             value={profile.accountHolderName || ""}
+                                             onChange={updateProfile}
+                                             placeholder="Name as registered with your bank"
+                                        />
+                                   </div>
+
+                                   {/* Account number */}
+                                   <div className="st-setup-two-col">
                                         <div className="st-setup-row">
-                                             <label htmlFor="accountHolderName">
-                                                  Account holder name
-                                             </label>
+                                             <label htmlFor="accountNumber">Account number</label>
                                              <input
-                                                  id="accountHolderName"
-                                                  name="accountHolderName"
-                                                  type="text"
-                                                  value={profile.accountHolderName || ""}
+                                                  id="accountNumber"
+                                                  name="accountNumber"
+                                                  type="password"
+                                                  value={profile.accountNumber || ""}
                                                   onChange={updateProfile}
-                                                  placeholder="Name as registered with your bank"
+                                                  placeholder="Enter account number"
                                              />
                                         </div>
-                                   
-                                        {/* Account number */}
-                                        <div className="st-setup-two-col">
-                                             <div className="st-setup-row">
-                                                  <label htmlFor="accountNumber">
-                                                       Account number
-                                                  </label>
-                                                  <input
-                                                       id="accountNumber"
-                                                       name="accountNumber"
-                                                       type="password"
-                                                       value={profile.accountNumber || ""}
-                                                       onChange={updateProfile}
-                                                       placeholder="Enter account number"
-                                                  />
-                                             </div>
-                                   
-                                             <div className="st-setup-row">
-                                                  <label htmlFor="confirmAccountNumber">
-                                                       Confirm account number
-                                                  </label>
-                                                  <input
-                                                       id="confirmAccountNumber"
-                                                       name="confirmAccountNumber"
-                                                       type="password"
-                                                       value={profile.confirmAccountNumber || ""}
-                                                       onChange={updateProfile}
-                                                       placeholder="Re-enter account number"
-                                                  />
-                                             </div>
-                                        </div>
-                                   
-                                        {/* Bank details */}
-                                        <div className="st-setup-two-col">
-                                             <div className="st-setup-row">
-                                                  <label htmlFor="ifscCode">IFSC code</label>
-                                                  <input
-                                                       id="ifscCode"
-                                                       name="ifscCode"
-                                                       type="text"
-                                                       value={profile.ifscCode || ""}
-                                                       onChange={updateProfile}
-                                                       placeholder="e.g. SBIN0001234"
-                                                  />
-                                             </div>
-                                   
-                                             <div className="st-setup-row">
-                                                  <label htmlFor="bankName">Bank name</label>
-                                                  <input
-                                                       id="bankName"
-                                                       name="bankName"
-                                                       type="text"
-                                                       value={profile.bankName || ""}
-                                                       onChange={updateProfile}
-                                                       placeholder="Enter bank name"
-                                                  />
-                                             </div>
-                                        </div>
-                                   
-                                        {/* Account type */}
+
                                         <div className="st-setup-row">
-                                             <label htmlFor="accountType">Account type</label>
-                                             <select
-                                                  id="accountType"
-                                                  name="accountType"
-                                                  value={profile.accountType || ""}
+                                             <label htmlFor="confirmAccountNumber">Confirm account number</label>
+                                             <input
+                                                  id="confirmAccountNumber"
+                                                  name="confirmAccountNumber"
+                                                  type="password"
+                                                  value={profile.confirmAccountNumber || ""}
                                                   onChange={updateProfile}
-                                             >
-                                                  <option value="" disabled>Select account type</option>
-                                                  <option value="savings">Savings</option>
-                                                  <option value="current">Current</option>
-                                             </select>
+                                                  placeholder="Re-enter account number"
+                                             />
                                         </div>
-                                   
-                                        {/* Verification */}
-                                        <div className="st-setup-account-verify">
-                                             <div>
-                                                  <strong>Verify bank account</strong>
-                                                  <small>
-                                                       Verify that your bank account details are correct
-                                                       before uploading.
-                                                  </small>
-                                             </div>
-                                   
-                                             <button type="button" className="st-setup-verify-btn">
-                                                  Verify account
+                                   </div>
+
+                                   {/* Bank details */}
+                                   <div className="st-setup-two-col">
+                                        <div className="st-setup-row">
+                                             <label htmlFor="ifscCode">IFSC code</label>
+                                             <input
+                                                  id="ifscCode"
+                                                  name="ifscCode"
+                                                  type="text"
+                                                  value={profile.ifscCode || ""}
+                                                  onChange={updateProfile}
+                                                  placeholder="e.g. SBIN0001234"
+                                             />
+                                        </div>
+
+                                        <div className="st-setup-row">
+                                             <label htmlFor="bankName">Bank name</label>
+                                             <input
+                                                  id="bankName"
+                                                  name="bankName"
+                                                  type="text"
+                                                  value={profile.bankName || ""}
+                                                  onChange={updateProfile}
+                                                  placeholder="Enter bank name"
+                                             />
+                                        </div>
+                                   </div>
+
+                                   {/* Account type */}
+                                   <div className="st-setup-row">
+                                        <label htmlFor="accountType">Account type</label>
+                                        <select
+                                             id="accountType"
+                                             name="accountType"
+                                             value={profile.accountType || ""}
+                                             onChange={updateProfile}
+                                        >
+                                             <option value="" disabled>
+                                                  Select account type
+                                             </option>
+                                             <option value="savings">Savings</option>
+                                             <option value="current">Current</option>
+                                        </select>
+                                   </div>
+
+                                   {/* Verification */}
+                                   <div className="st-setup-account-verify">
+                                        <div>
+                                             <strong>Verify bank account</strong>
+                                             <small>
+                                                  Verify that your bank account details are correct before uploading.
+                                             </small>
+                                        </div>
+
+                                        <button type="button" className="st-setup-verify-btn">
+                                             Verify account
+                                        </button>
+                                   </div>
+
+                                   <div className="st-setup-divider" />
+
+                                   {/* Optional UPI */}
+                                   <div className="st-setup-payout-heading st-setup-upi-heading">
+                                        <div>
+                                             <span className="st-setup-section-label">OPTIONAL</span>
+                                             <h3>UPI details</h3>
+                                             <p>
+                                                  You can also add a UPI ID if you want to receive payments through UPI.
+                                             </p>
+                                        </div>
+                                   </div>
+
+                                   <div className="st-setup-row">
+                                        <label htmlFor="upiId">UPI ID</label>
+                                        <input
+                                             id="upiId"
+                                             name="upiId"
+                                             type="text"
+                                             value={profile.upiId || ""}
+                                             onChange={updateProfile}
+                                             placeholder="yourname@upi"
+                                        />
+                                   </div>
+
+                                   {/* Footer */}
+                                   <footer className="st-setup-footer">
+                                        <p>
+                                             <span>♧</span>
+                                             Your payment information is kept secure.
+                                        </p>
+
+                                        <div>
+                                             <button
+                                                  type="button"
+                                                  onClick={submit}
+                                                  className="st-setup-submit"
+                                                  disabled={isSaving}
+                                             >
+                                                  {isSaving ? "Uploading..." : "Upload"}
+                                                  {!isSaving && <b>&gt;</b>}
                                              </button>
                                         </div>
-                                   
-                                        <div className="st-setup-divider" />
-                                   
-                                        {/* Optional UPI */}
-                                        <div className="st-setup-payout-heading st-setup-upi-heading">
-                                             <div>
-                                                  <span className="st-setup-section-label">
-                                                       OPTIONAL
-                                                  </span>
-                                                  <h3>UPI details</h3>
-                                                  <p>
-                                                       You can also add a UPI ID if you want to receive
-                                                       payments through UPI.
-                                                  </p>
-                                             </div>
-                                        </div>
-                                   
-                                        <div className="st-setup-row">
-                                             <label htmlFor="upiId">UPI ID</label>
-                                             <input
-                                                  id="upiId"
-                                                  name="upiId"
-                                                  type="text"
-                                                  value={profile.upiId || ""}
-                                                  onChange={updateProfile}
-                                                  placeholder="yourname@upi"
-                                             />
-                                        </div>
-                                   
-                                        {/* Footer */}
-                                        <footer className="st-setup-footer">
-                                             <p>
-                                                  <span>♧</span>
-                                                  Your payment information is kept secure.
-                                             </p>
-                                   
-                                             <div>
-                                                  <button
-                                                       type="button"
-                                                       onClick={submit}
-                                                       className="st-setup-submit"
-                                                       disabled={isSaving}
-                                                  >
-                                                       {isSaving ? "Uploading..." : "Upload"}
-                                                       {!isSaving && <b>&gt;</b>}
-                                                  </button>
-                                             </div>
-                                        </footer>
-                                   
-                                   </div>
+                                   </footer>
+                              </div>
                          )}
                     </section>
                </div>
