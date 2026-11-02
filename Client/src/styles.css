@@ -23,7 +23,8 @@
      margin: 0;
      padding: 0;
      scroll-behavior: smooth;
-     transition: all cubic-bezier(0.4, 0.0, 0.2, 1) 0.4s
+     transition: all cubic-bezier(0.4, 0.0, 0.2, 1) 0.4s;
+     -webkit-tap-highlight-color: transparent;
 }
 *::-webkit-scrollbar{
      display: none;
@@ -35,7 +36,17 @@
 html {
      scroll-behavior: smooth
 }
-
+select{
+     -webkit-appearance: none;
+     -moz-appearance: none;
+     appearance: none;
+     padding: 10px 15px;
+     cursor: pointer;
+     outline: none;
+     border: 1px solid var(--border);
+     border-radius: 10px;
+     font-family: "DM Sans";
+}
 body {
      margin: 0;
      font-family: "DM Sans", sans-serif;

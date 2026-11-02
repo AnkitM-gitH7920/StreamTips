@@ -62,7 +62,6 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
           about: "" || null,
           website: "" || null,
      });
-     const [message, setMessage] = useState("");
      const [profileSetupCurrentStep, setProfileSetupCurrentStep] = useState(
           () => Number.parseInt(localStorage.getItem("st_profile_setup_step")) || 1,
      );
@@ -197,12 +196,7 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
 
           for (const [key, value] of Object.entries(userSavedInfo)) {
                if (key === "gender") setActiveGenderBtn(value);
-               updateProfile({
-                    target: {
-                         name: key,
-                         value: value,
-                    },
-               });
+               updateProfile({ target: { name: key, value: value } });
           }
      }, [userSavedInfo]);
      return (
@@ -266,7 +260,7 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                                                     ? "she/her"
                                                     : profile.gender === "Others"
                                                       ? "they/them"
-                                                      : "your pronouns"}
+                                                      : "pronouns"}
                                         </span>
                                    </div>
 
@@ -325,7 +319,6 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                                         {field("email", "Email", "e.g. example@email.com", "planetext")}
                                         {field("username", "Username", "Choose a unique username", "planetext")}
                                    </div>
-                                   <div className="st-setup-divider" />
                                    <div className="st-setup-rows">
                                         {fields.map(({ name, label, placeholder, fieldOptionsObj, type }) => {
                                              const { fieldType, selectionOptions } = fieldOptionsObj;
