@@ -74,7 +74,6 @@ const authorizeUser = asyncHandler(async (req, res, next) => {
      )
           throw new APIError(401, "Cannot continue at the moment", { error: "UNAUTHORIZED_ACCESS" });
 
-     console.log(decodedAccessToken);
      if (decodedAccessToken.loginType === "guest" && decodedRefreshToken.loginType === "guest") {
           try {
                decodedAccessToken = await jwt.verify(accessToken, ACCESS_TOKEN_SECRET);
@@ -94,13 +93,17 @@ const authorizeUser = asyncHandler(async (req, res, next) => {
                          });
                }
 
-               const queryResponse = {
-                    createdOn: storedGuestUser.createdOn,
-                    fullName: storedGuestUser.fullName,
-                    guestID: storedGuestUser.guestID,
-                    redirectTo: `${DEPLOYED_FRONTEND_URL}/me`,
-               };
-               return res.status(200).json(new APIResponse(200, "Guest user verified successfully", queryResponse));
+               req.decodedAccessToken = decodedAccessToken;
+               req.decodedRefreshToken = decodedRefreshToken;
+
+               return next();
+               // const queryResponse = {
+               //      createdOn: storedGuestUser.createdOn,
+               //      fullName: storedGuestUser.fullName,
+               //      guestID: storedGuestUser.guestID,
+               //      redirectTo: `${DEPLOYED_FRONTEND_URL}/me`,
+               // };
+               // return res.status(200).json(new APIResponse(200, "Guest user verified successfully", queryResponse));
           } catch (error) {
                console.log(error.name);
                if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError")

@@ -12,5 +12,4 @@ securedRouter.use(authorizeUser); //Protects all the routes with /s prefix
 // Dashboard Routes
 securedRouter.route("/me").get(provideCreatorData);
 
-
 export default securedRouter;

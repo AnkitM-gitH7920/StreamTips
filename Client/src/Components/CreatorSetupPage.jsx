@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import "../css/creator-setup-page.css";
 import StatusToast from "./StatusToast";
 import validator from "validator";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../utils/axiosInstance";
 
 const fields = [
      {
@@ -52,6 +54,21 @@ const fields = [
 ];
 
 export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip, isSaving = false }) {
+     const creatorSetupMutation = useMutation({
+          mutationKey: ["setup"],
+          mutationFn: async (response) => {
+               try {
+                    const response = await axiosInstance("/s/me/setup");
+                    console.log(response);
+                    return response;
+
+               } catch (err) {
+                    consol.log(err);
+                    throw err;
+
+               }
+          }
+     })
      const [profile, setProfile] = useState({
           profilePic: "" || null,
           email: "" || null,
@@ -62,6 +79,15 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
           about: "" || null,
           website: "" || null,
      });
+     const [bankProfile, setBankProfile] = useState({
+          account_holder_name: "" || null,
+          account_number: "" || null,
+          IFSC_code: "" || null,
+          bank_name: "" || null,
+          account_type: "" || null,
+          isAccountVerified: false,
+          UPI_id: "" || null
+     })
      const [profileSetupCurrentStep, setProfileSetupCurrentStep] = useState(
           () => Number.parseInt(localStorage.getItem("st_profile_setup_step")) || 1,
      );

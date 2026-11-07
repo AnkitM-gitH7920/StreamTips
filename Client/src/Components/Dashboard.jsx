@@ -5,8 +5,30 @@ import Button from "./Button";
 import DashboardShell from "./DashboardShell";
 import TemplatePreview from "./TemplatePreview";
 import { supporters } from "./data";
+import { useQuery } from "@tanstack/react-query";
+import { axiosInstance } from "../utils/axiosInstance";
 
 export default function Dashboard() {
+     const { isPending, isError, isSuccess, data, error } = useQuery({
+          queryKey: ["setup"],
+          queryFn: async () => {
+               try {
+                    const response = await axiosInstance("/s/me");
+                    
+                    console.log(response);
+                    return response;
+                    
+               } catch (err) {
+                    console.log(err)
+                    throw err
+               }
+               
+          },
+          retry: false,
+          refetchOnWindowFocus: false,
+          refetchOnReconnect: true
+     })
+     
      return (
           <DashboardShell>
                <main className="dashboard-content">

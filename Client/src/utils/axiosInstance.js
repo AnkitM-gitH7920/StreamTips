@@ -11,7 +11,10 @@ const axiosInstance = axios.create({
 axiosInstance.interceptors.response.use(
      (response) => {
           const { data: axiosDataObj } = response;
-          if (axiosDataObj.data.redirectTo && window.location.pathname !== axiosDataObj.data.redirectTo) {
+          console.log(axiosDataObj)
+          console.log(window.location.href);
+          console.log(axiosDataObj.data.redirectTo)
+          if (axiosDataObj.data.redirectTo && window.location.href !== axiosDataObj.data.redirectTo) {
                window.location.href = axiosDataObj.data.redirectTo
           }
           return Promise.resolve(axiosDataObj);
