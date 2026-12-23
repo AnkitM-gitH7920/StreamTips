@@ -61,14 +61,12 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                     const response = await axiosInstance("/s/me/setup");
                     console.log(response);
                     return response;
-
                } catch (err) {
                     consol.log(err);
                     throw err;
-
                }
-          }
-     })
+          },
+     });
      const [profile, setProfile] = useState({
           profilePic: "" || null,
           email: "" || null,
@@ -86,8 +84,8 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
           bank_name: "" || null,
           account_type: "" || null,
           isAccountVerified: false,
-          UPI_id: "" || null
-     })
+          UPI_id: "" || null,
+     });
      const [profileSetupCurrentStep, setProfileSetupCurrentStep] = useState(
           () => Number.parseInt(localStorage.getItem("st_profile_setup_step")) || 1,
      );
@@ -105,87 +103,126 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
 
      const submit = async (event) => {
           event.preventDefault();
-          const { profilePic, email, username, displayName, gender, category, about, website } = profile;
-          const arr = [email, username, displayName, gender, category, about, website];
-          if (arr.every((elem) => elem === null)) {
+          if (profileSetupCurrentStep === 1) {
+               const { profilePic, email, username, displayName, gender, category, about, website } = profile;
+               const arr = [email, username, displayName, gender, category, about, website];
+               if (arr.every((elem) => elem === null)) {
+                    setStatusToastInfo({
+                         success: false,
+                         message: "Please fill out the fields to continue",
+                    });
+                    setStatusToastActive(true);
+                    return;
+               }
+
+               // Validation for inputs
+               const isEmail = validator.isEmail(email);
+               if (!isEmail) {
+                    setEmailInvalid("Invalid email");
+                    return;
+               }
+
+               const isUsernameValid = /^[a-zA-Z0-9_]{3,20}$/.test(username || "");
+               if (!isUsernameValid) {
+                    setStatusToastInfo({
+                         success: false,
+                         message: "Username must be 3–20 characters and contain only letters, numbers, or underscores",
+                    });
+                    setStatusToastActive(true);
+                    return;
+               }
+
+               const isDisplayNameValid = Boolean(displayName?.trim()) && displayName.trim().length <= 50;
+               if (!isDisplayNameValid) {
+                    setStatusToastInfo({
+                         success: false,
+                         message: "Display name is required and must be 50 characters or fewer",
+                    });
+                    setStatusToastActive(true);
+                    return;
+               }
+
+               const isGenderValid = ["Male", "Female", "Others"].includes(gender);
+               if (!isGenderValid) {
+                    setStatusToastInfo({ success: false, message: "Please select a gender" });
+                    setStatusToastActive(true);
+                    return;
+               }
+
+               const isCategoryValid = Boolean(category?.trim()) && category.trim().length <= 60;
+               if (!isCategoryValid) {
+                    setStatusToastInfo({
+                         success: false,
+                         message: "Creator category is required and must be 60 characters or fewer",
+                    });
+                    setStatusToastActive(true);
+                    return;
+               }
+
+               const isWebsiteValid = !website?.trim() || validator.isURL(website.trim(), { require_protocol: true });
+               if (!isWebsiteValid) {
+                    setStatusToastInfo({
+                         success: false,
+                         message: "Please enter a valid website URL including https://",
+                    });
+                    setStatusToastActive(true);
+                    return;
+               }
+
+               const LSData = {
+                    profilePic,
+                    email,
+                    username,
+                    displayName,
+                    gender,
+                    category,
+                    about,
+                    website,
+               };
+               localStorage.setItem("user_saved_info", JSON.stringify(LSData));
+               localStorage.setItem("st_profile_setup_step", 2);
+               setProfileSetupCurrentStep(2);
                setStatusToastInfo({
-                    success: false,
-                    message: "Please fill out the fields to continue",
+                    success: true,
+                    message: "Your information has been saved",
+               });
+               setStatusToastActive(true);
+               console.log("Saved infomation: progress=2");
+          }
+
+          if (profileSetupCurrentStep === 2) {
+               const accountHolderName = profile.accountHolderName?.trim() || "";
+               const accountNumber = profile.accountNumber?.trim() || "";
+               const confirmAccountNumber = profile.confirmAccountNumber?.trim() || "";
+               const ifscCode = profile.ifscCode?.trim().toUpperCase() || "";
+               const bankName = profile.bankName?.trim() || "";
+               const accountType = profile.accountType || "";
+               const upiId = profile.upiId?.trim() || "";
+               let validationMessage = "";
+
+               if (!/^[\p{L}][\p{L}\s.'-]{1,99}$/u.test(accountHolderName)) {
+                    validationMessage = "Enter the account holder name as registered with the bank";
+               } else if (!/^\d{9,18}$/.test(accountNumber)) {
+                    validationMessage = "Account number must contain 9 to 18 digits";
+               } else if (accountNumber !== confirmAccountNumber) {
+                    validationMessage = "Account numbers do not match";
+               } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode)) {
+                    validationMessage = "Enter a valid 11-character IFSC code";
+               } else if (!bankName || bankName.length > 100) {
+                    validationMessage = "Bank name is required and must be 100 characters or fewer";
+               } else if (!["savings", "current"].includes(accountType)) {
+                    validationMessage = "Please select an account type";
+               } else if (upiId && !/^[\w.-]{2,256}@[\w.-]{2,64}$/.test(upiId)) {
+                    validationMessage = "Enter a valid UPI ID or leave it blank";
+               }
+
+               setStatusToastInfo({
+                    success: !validationMessage,
+                    message: validationMessage || "Bank details look valid",
                });
                setStatusToastActive(true);
                return;
           }
-
-          // Validation for inputs
-          const isEmail = validator.isEmail(email);
-          if (!isEmail) {
-               setEmailInvalid("Invalid email");
-               return;
-          }
-
-          const isUsernameValid = /^[a-zA-Z0-9_]{3,20}$/.test(username || "");
-          if (!isUsernameValid) {
-               setStatusToastInfo({
-                    success: false,
-                    message: "Username must be 3–20 characters and contain only letters, numbers, or underscores",
-               });
-               setStatusToastActive(true);
-               return;
-          }
-
-          const isDisplayNameValid = Boolean(displayName?.trim()) && displayName.trim().length <= 50;
-          if (!isDisplayNameValid) {
-               setStatusToastInfo({
-                    success: false,
-                    message: "Display name is required and must be 50 characters or fewer",
-               });
-               setStatusToastActive(true);
-               return;
-          }
-
-          const isGenderValid = ["Male", "Female", "Others"].includes(gender);
-          if (!isGenderValid) {
-               setStatusToastInfo({ success: false, message: "Please select a gender" });
-               setStatusToastActive(true);
-               return;
-          }
-
-          const isCategoryValid = Boolean(category?.trim()) && category.trim().length <= 60;
-          if (!isCategoryValid) {
-               setStatusToastInfo({
-                    success: false,
-                    message: "Creator category is required and must be 60 characters or fewer",
-               });
-               setStatusToastActive(true);
-               return;
-          }
-
-          const isWebsiteValid = !website?.trim() || validator.isURL(website.trim(), { require_protocol: true });
-          if (!isWebsiteValid) {
-               setStatusToastInfo({ success: false, message: "Please enter a valid website URL including https://" });
-               setStatusToastActive(true);
-               return;
-          }
-
-          const LSData = {
-               profilePic,
-               email,
-               username,
-               displayName,
-               gender,
-               category,
-               about,
-               website,
-          };
-          localStorage.setItem("user_saved_info", JSON.stringify(LSData));
-          localStorage.setItem("st_profile_setup_step", 2);
-          setProfileSetupCurrentStep(2);
-          setStatusToastInfo({
-               success: true,
-               message: "Your information has been saved",
-          });
-          setStatusToastActive(true);
-          console.log("Saved infomation: progress=2");
      };
 
      const field = (name, label, placeholder, fieldType, type = "text") => {
