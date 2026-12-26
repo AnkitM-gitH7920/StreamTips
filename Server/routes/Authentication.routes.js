@@ -6,16 +6,17 @@ import { guestRegisterController } from "../controllers/guestRegister.controller
 import { magicLinkMailSendController, magicLinkMailVerifyController } from "../controllers/magicLinkRegister.controller.js";
 
 //Middleware imports
-import { verifyMagicLinkUser } from "../middlewares/Reloginhandler/magicLinkReloginHandler.js";
-import { verifyGuestUser } from "../middlewares/Reloginhandler/guestReloginHandler.js";
 import { authorizeUser } from "../middlewares/authoriseUser.middleware.js";
+import { sessionRefreshMW } from "../middlewares/refreshsession.middleware.js";
+
 
 const authRouter = express.Router();
+
+authRouter.route("/refresh").get(sessionRefreshMW)
 
 // Default login routes
 authRouter.route("/register").post(registerController);
 authRouter.route("/magic-link/send").post(magicLinkMailSendController);
-authRouter.route("/magic-link/verify").get(verifyMagicLinkUser, magicLinkMailVerifyController);
 
 // Continue as Guest
 authRouter.route("/guest").get(authorizeUser, guestRegisterController);

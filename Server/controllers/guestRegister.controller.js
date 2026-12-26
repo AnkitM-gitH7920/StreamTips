@@ -13,11 +13,11 @@ const guestRegisterController = asyncHandler(async (req, res, next) => {
      const uniqueGuestID = "guest_" + crypto.randomUUID();
 
      const accessToken = await generateAccessToken(
-          { userID, loginType: "guest"},
+          { userID, userType: "guest"},
           "15d",
      ); //Access token
      const refreshToken = await generateRefreshToken(
-          { userID, loginType: "guest" },
+          { userID, userType: "guest" },
           "30d",
      ); //Refresh token
      if (!accessToken || !refreshToken) {
@@ -53,7 +53,7 @@ const guestRegisterController = asyncHandler(async (req, res, next) => {
                     user_session_A: accessToken,
                     loginType: "guest",
                     createdAt: createdUser.createdAt,
-                    // redirectTo: `${process.env.DEPLOYED_FRONTEND_URL}/me`,
+                    redirectTo: `${process.env.DEPLOYED_FRONTEND_URL}/me`,
                }),
           );
 });
