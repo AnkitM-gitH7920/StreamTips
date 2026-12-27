@@ -7,6 +7,7 @@ import { guestRegisterController } from "../controllers/guestRegister.controller
 //Middleware imports
 import { authorizeUser } from "../middlewares/authoriseUser.middleware.js";
 import { sessionRefreshMW } from "../middlewares/refreshsession.middleware.js";
+import { ensureExistingUserSession } from "../middlewares/ensureExistingUserSession.middleware.js.js";
 
 
 const authRouter = express.Router();
@@ -17,7 +18,6 @@ authRouter.route("/refresh").get(sessionRefreshMW, provideCreatorData)
 // authRouter.route("/magic-link/send").post(magicLinkMailSendController);
 
 // Continue as Guest
-authRouter.route("/guest").get(guestRegisterController);
-// authRouter.route("/guest").get(authorizeUser, guestRegisterController);
+authRouter.route("/guest").get(ensureExistingUserSession, guestRegisterController);
 
 export default authRouter;
