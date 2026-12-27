@@ -6,7 +6,6 @@ import { generateAccessToken, generateRefreshToken } from "../utilities/jwtOpera
 import axios from "axios";
 import chalk from "chalk";
 import { issueCookieOptions } from "../utilities/cookiesOptions.js";
-import RegisteredUsers from "../database/registeredUsers.databases.js";
 
 const googleOAuth = asyncHandler(async (req, res, next) => {
      const params = new URLSearchParams({

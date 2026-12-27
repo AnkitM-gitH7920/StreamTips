@@ -1,4 +1,3 @@
-import GuestUser from "../database/guestUsers.databases.js";
 import APIError from "../utilities/APIError.js";
 import APIResponse from "../utilities/APIResponse.js";
 import { asyncHandler } from "../utilities/asyncHandler.js";
