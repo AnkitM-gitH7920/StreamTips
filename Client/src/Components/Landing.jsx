@@ -12,27 +12,6 @@ import { axiosInstance } from "../utils/axiosInstance";
 // Fix split second view of landing page and directly show target page
 export default function Landing() {
      const navigate = useNavigate()
-     const { isSuccess, isError, error, data: axiosData, isFetched, isPending } = useQuery({
-          queryKey: ["authorisation"],
-          queryFn: async () => {
-               const response = await axiosInstance.get("/s");
-               console.log(response)
-               return response;
-          },
-          refetchOnReconnect: true,
-          refetchOnWindowFocus: true,
-          retryDelay: 500,
-          retry: 3,
-     });
-
-     // Create a loading animation <-- TODO
-     // if (isPending) {
-     //      return (
-     //           <div>Loading...</div>
-     //      )
-     // }
-     console.log(error)
-     if (isFetched) {
           return (
                <div className="site">
                     <Navbar />
@@ -205,5 +184,4 @@ export default function Landing() {
                     <Footer />
                </div>
           )
-     }
 }

@@ -5,11 +5,12 @@ import { provideCreatorData } from "../controllers/provideCreatorData.controller
 // Middlware imports
 import { authorizeUser } from "../middlewares/authoriseUser.middleware.js";
 
+// Utils imports
+import APIError from "../utilities/APIError.js";
+
 const securedRouter = express.Router();
 
-securedRouter.use(authorizeUser); //Protects all the routes with /s prefix
-
 // Dashboard Routes
-securedRouter.route("/me").get(provideCreatorData);
+securedRouter.route("/me").get(authorizeUser, provideCreatorData);
 
 export default securedRouter;

@@ -1,6 +1,6 @@
 import { asyncHandler } from "../utilities/asyncHandler.js";
 import APIResponse from "../utilities/APIResponse.js";
-import { generateAccessToken, generateRefreshToken } from "../utilities/jwtOperations.js";
+import { genAccessAndRefreshTokens, generateAccessToken, generateRefreshToken } from "../utilities/jwtOperations.js";
 import APIError from "../utilities/APIError.js";
 import Users from "../database/users.database.js";
 import crypto from "node:crypto";
@@ -12,14 +12,7 @@ const guestRegisterController = asyncHandler(async (req, res, next) => {
      const userID = "user_" + Date.now();
      const uniqueGuestID = "guest_" + crypto.randomUUID();
 
-     const accessToken = await generateAccessToken(
-          { userID, userType: "guest"},
-          "15d",
-     ); //Access token
-     const refreshToken = await generateRefreshToken(
-          { userID, userType: "guest" },
-          "30d",
-     ); //Refresh token
+     const {accessToken, refreshToken} = await genAccessAndRefreshTokens({userID, userType: "guest"}, "15m", "20d")
      if (!accessToken || !refreshToken) {
           console.log(chalk.bgRed("Guest token generation error while registering guest user"));
           throw new APIError(500, "Something went wrong, please try again later", { error: "TOKEN_GENERATION_ERROR" });
