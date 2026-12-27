@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "../css/creator-setup-page.css";
 import StatusToast from "./StatusToast";
 import validator from "validator";
+import axios from "axios";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "../utils/axiosInstance";
 
@@ -53,6 +54,27 @@ const fields = [
      },
 ];
 
+//IFSC bank fetch object response
+// {
+//     "MICR": "822002010",
+//     "BRANCH": "MURUBAR,GENTHA",
+//     "ADDRESS": "DIST,PALAMAU,STATE,JHARKHAND,PIN,822118,",
+//     "STATE": "JHARKHAND",
+//     "CONTACT": "",
+//     "UPI": true,
+//     "RTGS": true,
+//     "CITY": "PALAMU",
+//     "CENTRE": "PALAMAU",
+//     "DISTRICT": "PALAMAU",
+//     "NEFT": true,
+//     "IMPS": true,
+//     "SWIFT": null,
+//     "ISO3166": "IN-JH",
+//     "BANK": "State Bank of India",
+//     "BANKCODE": "SBIN",
+//     "IFSC": "SBIN0009223"
+// }
+// 
 export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip, isSaving = false }) {
      const creatorSetupMutation = useMutation({
           mutationKey: ["setup"],
@@ -82,9 +104,10 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
           account_number: "" || null,
           IFSC_code: "" || null,
           bank_name: "" || null,
+          branch_name: "" || null,
           account_type: "" || null,
           isAccountVerified: false,
-          UPI_id: "" || null,
+          UPI_ID: "" || null,
      });
      const [profileSetupCurrentStep, setProfileSetupCurrentStep] = useState(
           () => Number.parseInt(localStorage.getItem("st_profile_setup_step")) || 1,
@@ -99,6 +122,84 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
 
      const updateProfile = ({ target: { name, value } }) => {
           setProfile((current) => ({ ...current, [name]: value }));
+     };
+
+     // Keep IFSC results separate from the account verification state.
+     const [lookup, setLookup] = useState({});
+     const bankRequest = React.useRef(null);
+     useEffect(() => () => bankRequest.current?.abort(), []);
+
+     // Editing the IFSC clears the fetched bank name and branch address.
+     const editIfsc = ({ target: { value } }) => {
+          bankRequest.current?.abort();
+          setLookup({});
+          setProfile((old) => ({ ...old, ifscCode: value.trim().toUpperCase(), bankName: "" }));
+     };
+
+     // Look up only the IFSC on click. Never send account details to this API.
+     const getBank = async () => {
+          const code = profile.ifscCode?.trim().toUpperCase() || "";
+          if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
+               setLookup({ error: "Enter a valid 11-character IFSC code." });
+               return;
+          }
+
+          bankRequest.current?.abort();
+          const controller = new AbortController();
+          bankRequest.current = controller;
+          setLookup({ loading: true });
+          const timeout = setTimeout(() => {
+               controller.abort();
+               setLookup({ error: "Bank lookup timed out. Please try again." });
+          }, 10000);
+          
+          controller.signal.addEventListener("abort", () => clearTimeout(timeout), { once: true });
+
+          try {
+               const { data } = await axios.get(`https://ifsc.razorpay.com/${code}`, {
+                    signal: controller.signal,
+                    withCredentials: false,
+               });
+               console.log(data)
+
+               if (controller.signal.aborted) return;
+
+               if (data.IFSC !== code || !data.BANK?.trim() || !data.ADDRESS?.trim()) {
+                    setLookup({
+                         error: "Branch details unavailable. Check the IFSC.",
+                    });
+                    return;
+               }
+
+               setBankProfile((old) => ({
+                    ...old,
+                    bank_name: data.BANK.trim(),
+                    branch_name: data.BRANCH.trim(),
+                    IFSC_code: data.IFSC.trim(),
+               }));
+
+               setLookup({
+                    code,
+                    bank: data.BANK.trim(),
+                    branch: data.BRANCH.trim(),
+                    address: data.ADDRESS.trim(),
+               });
+          } catch (error) {
+               if (axios.isCancel(error)) return;
+
+               if (error.response?.status === 404) {
+                    setLookup({
+                         error: "IFSC not found. Check the code and try again.",
+                    });
+                    return;
+               }
+               setLookup({
+                    error: "Could not fetch bank details. Please try again.",
+               });
+               
+          } finally {
+               clearTimeout(timeout);
+          }
      };
 
      const submit = async (event) => {
@@ -195,7 +296,7 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                const accountNumber = profile.accountNumber?.trim() || "";
                const confirmAccountNumber = profile.confirmAccountNumber?.trim() || "";
                const ifscCode = profile.ifscCode?.trim().toUpperCase() || "";
-               const bankName = profile.bankName?.trim() || "";
+               // Changed: Require a successful lookup for the current IFSC instead of manual bank entry.
                const accountType = profile.accountType || "";
                const upiId = profile.upiId?.trim() || "";
                let validationMessage = "";
@@ -208,8 +309,8 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                     validationMessage = "Account numbers do not match";
                } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode)) {
                     validationMessage = "Enter a valid 11-character IFSC code";
-               } else if (!bankName || bankName.length > 100) {
-                    validationMessage = "Bank name is required and must be 100 characters or fewer";
+               } else if (lookup.code !== ifscCode || !profile.bankName) {
+                    validationMessage = "Click Get bank to fetch details for this IFSC before continuing.";
                } else if (!["savings", "current"].includes(accountType)) {
                     validationMessage = "Please select an account type";
                } else if (upiId && !/^[\w.-]{2,256}@[\w.-]{2,64}$/.test(upiId)) {
@@ -491,30 +592,39 @@ export default function CreatorSetupPage({ initialValues = {}, onSubmit, onSkip,
                                    </div>
 
                                    {/* Bank details */}
-                                   <div className="st-setup-two-col">
-                                        <div className="st-setup-row">
-                                             <label htmlFor="ifscCode">IFSC code</label>
+                                   {/* Changed: Use one full-width IFSC row without a manual bank name input. */}
+                                   <div className="st-setup-row st-ifsc-row">
+                                        <label htmlFor="ifscCode">IFSC code</label>
+                                        <div className="st-ifsc-controls">
                                              <input
                                                   id="ifscCode"
                                                   name="ifscCode"
                                                   type="text"
                                                   value={profile.ifscCode || ""}
-                                                  onChange={updateProfile}
+                                                  onChange={editIfsc}
                                                   placeholder="e.g. SBIN0001234"
                                              />
+                                             <button
+                                                  type="button"
+                                                  className="st-get-bank"
+                                                  onClick={getBank}
+                                                  disabled={lookup.loading}
+                                             >
+                                                  {lookup.loading ? "Loading…" : "Get Bank"}
+                                             </button>
                                         </div>
-
-                                        <div className="st-setup-row">
-                                             <label htmlFor="bankName">Bank name</label>
-                                             <input
-                                                  id="bankName"
-                                                  name="bankName"
-                                                  type="text"
-                                                  value={profile.bankName || ""}
-                                                  onChange={updateProfile}
-                                                  placeholder="Enter bank name"
-                                             />
-                                        </div>
+                                   </div>
+                                   {/* Display the fetched bank name and address below the IFSC row. */}
+                                   <div className="st-bank-result" role="status" aria-live="polite">
+                                        {lookup.error && <span className="st-bank-error">{lookup.error}</span>}
+                                        {lookup.address && (
+                                             <>
+                                                  <strong>
+                                                       {lookup.bank} ( {lookup.branch} )
+                                                  </strong>
+                                                  {lookup.address}
+                                             </>
+                                        )}
                                    </div>
 
                                    {/* Account type */}

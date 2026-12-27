@@ -2,6 +2,8 @@ import APIError from "../utilities/APIError.js";
 import APIResponse from "../utilities/APIResponse.js";
 import { asyncHandler } from "../utilities/asyncHandler.js";
 
+const DEPLOYED_FRONTEND_URL = process.env.DEPLOYED_FRONTEND_URL;
+
 const provideCreatorData = asyncHandler(async (req, res) => {
      const { user } = req;
      try {
@@ -23,7 +25,7 @@ const provideCreatorData = asyncHandler(async (req, res) => {
                     message: "User is not identified",
                     success: false,
                     data: {
-                         // redirectTo: process.env.DEPLOYED_FRONTEND_URL + "/me/setup",
+                         redirectTo: DEPLOYED_FRONTEND_URL + "/me/setup",
                     },
                });
           }

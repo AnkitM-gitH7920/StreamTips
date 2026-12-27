@@ -578,8 +578,25 @@
      line-height: 1.5;
 }
 
+/* Changed: Align all payout fields, including IFSC, to the same label column. */
+.st-setup-payout-form .st-setup-row {
+     grid-template-columns: 200px minmax(0, 1fr);
+     gap: 24px;
+}
+
+/* Changed: Give each account number its own full-width row. */
+.st-setup-payout-form .st-setup-two-col {
+     grid-template-columns: minmax(0, 1fr);
+     gap: 0;
+}
+
+/* Changed: Match the input and dropdown dimensions and typography. */
 .st-setup-payout-form input,
 .st-setup-payout-form select {
+     height: 40px;
+     min-width: 0;
+     font-family: inherit;
+     font-size: 13px;
      width: 100%;
      box-sizing: border-box;
 }
@@ -898,5 +915,65 @@
 
      .st-setup-form {
           padding-right: 7px;
+     }
+}
+
+/* Changed: Keep the IFSC input and button within the shared field width. */
+.st-ifsc-controls {
+     display: grid;
+     min-width: 0;
+     grid-template-columns: minmax(0, 1fr) 110px;
+     align-items: center;
+     gap: 10px;
+}
+/* Changed: Prevent the button label from wrapping onto two lines. */
+.st-get-bank {
+     white-space: nowrap;
+     width: 100%;
+     height: 40px;
+     padding: 0 12px;
+     border: 1px solid #064e3b;
+     border-radius: 8px;
+     background: #064e3b;
+     color: white;
+     font: inherit;
+     font-size: 12px;
+     font-weight: 700;
+     cursor: pointer;
+}
+.st-get-bank:hover { background: #043e2f; }
+.st-get-bank:disabled { opacity: 0.7; cursor: wait; }
+
+/* Changed: Span the form below the bank row and reserve no space before a lookup. */
+.st-bank-result:empty { display: none; }
+.st-bank-result {
+     margin-top: 12px;
+     padding: 12px 16px;
+     background: #f6f8f5;
+     border-radius: 8px;
+     color: #34483b;
+     font-size: 13px;
+     line-height: 1.6;
+     overflow-wrap: anywhere;
+}
+.st-bank-result strong { display: block; color: #064e3b; }
+.st-bank-error { color: #a12828; }
+
+/* Changed: Put labels above controls on tablets and phones. */
+@media (max-width: 1000px) {
+     .st-setup-payout-form .st-setup-row {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 10px;
+     }
+}
+
+/* Changed: Keep space for the IFSC on small phones. */
+@media (max-width: 480px) {
+     .st-ifsc-controls {
+          grid-template-columns: minmax(0, 1fr) max-content;
+          gap: 6px;
+     }
+     .st-get-bank {
+          padding: 0 9px;
      }
 }
